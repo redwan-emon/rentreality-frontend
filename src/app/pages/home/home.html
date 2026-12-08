@@ -11,7 +11,7 @@
   </div>
 </header>
 
-<!-- Hero section -->
+<!-- Hero Section -->
 <main>
   <section class="hero">
     <div class="container hero-content">
@@ -31,9 +31,10 @@
     </div>
   </section>
 
-  <!-- Property search -->
+  <!-- Property Search -->
   <section class="search-section" id="properties">
     <div class="container">
+
       <div class="section-heading">
         <span class="section-tag">FIND YOUR PROPERTY</span>
         <h2>Search Available Properties</h2>
@@ -41,6 +42,7 @@
       </div>
 
       <div class="search-box">
+
         <div class="search-field">
           <label for="location">Location</label>
           <input
@@ -64,22 +66,125 @@
         <button type="button" class="search-btn" disabled>
           Search Properties
         </button>
+
       </div>
     </div>
   </section>
 
-  <!-- Listings -->
+  <!-- Featured Property Listings -->
   <section class="listings-section">
     <div class="container">
+
       <div class="section-heading">
         <span class="section-tag">EXPLORE HOMES</span>
         <h2>Featured Properties</h2>
         <p>Browse property listings from RentReality.</p>
       </div>
 
-      <div class="property-grid">
-        <!-- Property cards will be loaded from the API -->
-      </div>
+      
+      @if (isLoading()) {
+
+        <div class="listing-message">
+          <p>Loading properties...</p>
+        </div>
+
+      } @else if (errorMessage()) {
+
+        <!-- Error State -->
+        <div class="listing-message error-message">
+          <p>{{ errorMessage() }}</p>
+        </div>
+
+      } @else if (properties().length === 0) {
+
+        <!-- Empty State -->
+        <div class="listing-message">
+          <p>No properties are currently available.</p>
+        </div>
+
+      } @else {
+
+        <!-- Dynamic Property Grid -->
+        <div class="property-grid">
+
+          @for (property of properties(); track property.property_id) {
+
+            <article class="property-card">
+
+              <!-- Property Card Header -->
+              <div class="property-card-header">
+
+                <span class="property-type">
+                  {{ property.property_type }}
+                </span>
+
+                <span class="property-status">
+                  {{ property.property_status }}
+                </span>
+
+              </div>
+
+              <!-- Property Card Body -->
+              <div class="property-card-body">
+
+                <h3>{{ property.property_name }}</h3>
+
+                <p class="property-location">
+                  {{ property.location.area }},
+                  {{ property.location.city }}
+                </p>
+
+                <!-- Property Details -->
+                <div class="property-details">
+
+                  <div class="detail-item">
+                    <strong>
+                      {{ property.property_details.bedrooms }}
+                    </strong>
+                    <span>Bedrooms</span>
+                  </div>
+
+                  <div class="detail-item">
+                    <strong>
+                      {{ property.property_details.bathrooms }}
+                    </strong>
+                    <span>Bathrooms</span>
+                  </div>
+
+                  <div class="detail-item">
+                    <strong>
+                      {{ property.property_details.floor_area_sqm }}
+                    </strong>
+                    <span>m² Area</span>
+                  </div>
+
+                </div>
+
+                <!-- Additional Property Information -->
+                <div class="property-extra">
+
+                  <span>
+                    {{ property.property_details.furnished
+                      ? 'Furnished'
+                      : 'Unfurnished' }}
+                  </span>
+
+                  <span>
+                    ID: {{ property.property_id }}
+                  </span>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      }
+
     </div>
   </section>
 </main>
