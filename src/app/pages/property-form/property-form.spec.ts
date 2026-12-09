@@ -1,21 +1,24 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { PropertyForm } from './property-form';
 
-describe('PropertyForm', () => {
-  let component: PropertyForm;
-  let fixture: ComponentFixture<PropertyForm>;
-
+describe('RentReality Property Form', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PropertyForm],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(PropertyForm);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should initialise an empty, invalid create-property form', () => {
+    const fixture = TestBed.createComponent(PropertyForm);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance).toBeTruthy();
+    expect(fixture.componentInstance.isEditing).toBe(false);
+    expect(fixture.componentInstance.isReady()).toBe(true);
+    expect(fixture.componentInstance.form.invalid).toBe(true);
   });
 });
