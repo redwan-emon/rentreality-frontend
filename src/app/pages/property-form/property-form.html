@@ -1,0 +1,279 @@
+
+<header class="form-header">
+  <div class="container header-inner">
+    <a routerLink="/" class="logo">
+      RentReality<span>.</span>
+    </a>
+
+    <a routerLink="/" class="back-link">
+      Back to Properties
+    </a>
+  </div>
+</header>
+
+<main class="form-page">
+  <div class="container">
+
+    <div class="page-heading">
+      <span class="eyebrow">PROPERTY MANAGEMENT</span>
+
+      <h1>
+        {{ isEditing ? 'Edit Property' : 'Add New Property' }}
+      </h1>
+
+      <p>
+        {{
+          isEditing
+            ? 'Update an existing RentReality listing.'
+            : 'Create a new property listing in MongoDB.'
+        }}
+      </p>
+    </div>
+
+    @if (isLoading()) {
+      <div class="form-card">
+        <p>Loading property information...</p>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="error-alert" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    @if (isReady()) {
+
+      <form
+        class="form-card"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+        novalidate
+      >
+
+        <section class="form-section">
+          <h2>Basic Information</h2>
+
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label for="propertyId">Property ID *</label>
+
+              <input
+                id="propertyId"
+                formControlName="propertyId"
+                placeholder="e.g. PROP0100"
+                [readOnly]="isEditing"
+              />
+
+              @if (
+                form.controls.propertyId.touched &&
+                form.controls.propertyId.invalid
+              ) {
+                <small class="field-error">
+                  Enter a valid ID beginning with PROP.
+                </small>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="propertyType">Property Type *</label>
+
+              <input
+                id="propertyType"
+                formControlName="propertyType"
+                list="property-types"
+                placeholder="Flat, House, Studio..."
+              />
+
+              <datalist id="property-types">
+                <option value="Flat"></option>
+                <option value="Apartment"></option>
+                <option value="House"></option>
+                <option value="Studio"></option>
+                <option value="Maisonette"></option>
+              </datalist>
+            </div>
+
+            <div class="form-field full-width">
+              <label for="propertyName">Property Name *</label>
+
+              <input
+                id="propertyName"
+                formControlName="propertyName"
+                placeholder="Modern London Apartment"
+              />
+            </div>
+
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Location</h2>
+
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label for="area">Area *</label>
+              <input
+                id="area"
+                formControlName="area"
+                placeholder="Canary Wharf"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="city">City *</label>
+              <input
+                id="city"
+                formControlName="city"
+                placeholder="London"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="country">Country *</label>
+              <input
+                id="country"
+                formControlName="country"
+                placeholder="UK"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="postcodeArea">Postcode Area</label>
+              <input
+                id="postcodeArea"
+                formControlName="postcodeArea"
+                placeholder="E14"
+              />
+            </div>
+
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Property Specifications</h2>
+
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label for="bedrooms">Bedrooms *</label>
+
+              <input
+                id="bedrooms"
+                type="number"
+                min="1"
+                step="1"
+                formControlName="bedrooms"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="bathrooms">Bathrooms *</label>
+
+              <input
+                id="bathrooms"
+                type="number"
+                min="1"
+                step="1"
+                formControlName="bathrooms"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="floorArea">Floor Area (m²) *</label>
+
+              <input
+                id="floorArea"
+                type="number"
+                min="1"
+                step="0.1"
+                formControlName="floorArea"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="furnished">Furnished</label>
+
+              <select
+                id="furnished"
+                formControlName="furnished"
+              >
+                <option [ngValue]="true">Yes</option>
+                <option [ngValue]="false">No</option>
+              </select>
+            </div>
+
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Amenities</h2>
+
+          <div class="form-field">
+            <label for="amenities">
+              Amenities (separated by commas)
+            </label>
+
+            <textarea
+              id="amenities"
+              rows="3"
+              formControlName="amenities"
+              placeholder="Parking, Balcony, Lift, Security"
+            ></textarea>
+
+            <small class="hint">
+              Example: Parking, Balcony, Gym, Lift
+            </small>
+          </div>
+        </section>
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="isSaving() || isDeleting()"
+          >
+            {{
+              isSaving()
+                ? 'Saving...'
+                : isEditing
+                  ? 'Update Property'
+                  : 'Create Property'
+            }}
+          </button>
+
+          <a routerLink="/" class="cancel-btn">
+            Cancel
+          </a>
+
+          @if (isEditing) {
+            <button
+              type="button"
+              class="delete-btn"
+              (click)="removeProperty()"
+              [disabled]="isSaving() || isDeleting()"
+            >
+              {{
+                isDeleting()
+                  ? 'Deleting...'
+                  : 'Delete Property'
+              }}
+            </button>
+          }
+
+        </div>
+
+      </form>
+
+    } @else if (!isLoading()) {
+      <div class="form-card">
+        <p>Property information could not be loaded.</p>
+        <a routerLink="/">Return to Properties</a>
+      </div>
+    }
+
+  </div>
+</main>

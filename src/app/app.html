@@ -1,1 +1,40 @@
 <router-outlet></router-outlet>
+
+
+<!-- Global Notification Toast -->
+@if (toast.current(); as notice) {
+
+  <div
+    class="rr-toast"
+    [class.rr-toast-error]="notice.type === 'error'"
+    [class.rr-toast-info]="notice.type === 'info'"
+    [attr.role]="notice.type === 'error' ? 'alert' : 'status'"
+  >
+
+    <span class="rr-toast-icon" aria-hidden="true">
+      {{
+        notice.type === 'success'
+          ? '✓'
+          : notice.type === 'error'
+            ? '!'
+            : 'i'
+      }}
+    </span>
+
+    <span class="rr-toast-message">
+      {{ notice.message }}
+    </span>
+
+    <button
+      type="button"
+      class="rr-toast-close"
+      (click)="toast.dismiss()"
+      aria-label="Dismiss notification"
+    >
+      ×
+    </button>
+
+  </div>
+
+}
+

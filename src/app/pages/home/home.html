@@ -4,16 +4,57 @@
   <div class="container nav-container">
     <a href="/" class="logo">RentReality<span>.</span></a>
 
-    <nav class="navigation" aria-label="Main navigation">
-      <a href="/">Home</a>
-      <a href="#properties">Properties</a>
-    </nav>
+    
+<nav class="navigation" aria-label="Main navigation">
+  <a routerLink="/">Home</a>
+  <a href="#properties">Properties</a>
+  <a routerLink="/properties/new">Add Property</a>
+
+  @if (isLoggedIn()) {
+    @if (currentUser(); as user) {
+      <span class="nav-user">
+        Hi, {{ user.username }}
+      </span>
+    }
+
+
+    <button
+      type="button"
+      class="logout-btn"
+      (click)="logout()"
+    >
+      Sign Out
+    </button>
+  } @else {
+    <a routerLink="/login">Sign In</a>
+    <a routerLink="/register">Register</a>
+  }
+</nav>
+
+
   </div>
 </header>
 
 <!-- Hero Section -->
 <main>
   <section class="hero">
+
+    <!-- Automatic Hero Image Carousel -->
+    <div class="rr-hero-media" aria-hidden="true">
+
+    @for (slide of heroSlides; track slide.src; let i = $index) {
+        <img
+        class="rr-hero-slide"
+        [class.is-active]="activeHeroSlide() === i"
+        [src]="slide.src"
+        alt=""
+        />
+    }
+
+    <div class="rr-hero-image-overlay"></div>
+
+    </div>
+
     <div class="container hero-content">
       <span class="hero-tag">WELCOME TO RENTREALITY</span>
 
@@ -29,6 +70,67 @@
         Explore Properties
       </a>
     </div>
+
+
+    <!-- Hero action buttons -->
+    <div class="hero-actions">
+
+    <a href="#properties" class="hero-primary">
+        Explore Properties
+        <span aria-hidden="true">→</span>
+    </a>
+
+    <a routerLink="/register" class="hero-secondary">
+        Create Free Account
+    </a>
+
+    </div>
+
+    <!-- Platform highlights -->
+    <div class="hero-highlights">
+    <span>✦ Smart Property Search</span>
+    <span>✓ Secure Accounts</span>
+    <span>⌕ Advanced Property Filters</span>
+    </div>
+
+
+    <!-- Hero Carousel Navigation -->
+    <div class="rr-hero-controls">
+
+    <button
+        type="button"
+        class="rr-carousel-arrow"
+        (click)="previousHeroSlide()"
+        aria-label="Previous property image"
+    >
+        &#10094;
+    </button>
+
+    <div class="rr-carousel-dots">
+        @for (slide of heroSlides; track slide.src; let i = $index) {
+        <button
+            type="button"
+            class="rr-carousel-dot"
+            [class.active]="activeHeroSlide() === i"
+            [attr.aria-label]="'Show image ' + (i + 1)"
+            [attr.aria-pressed]="activeHeroSlide() === i"
+            (click)="goToHeroSlide(i)"
+        ></button>
+        }
+    </div>
+
+    <button
+        type="button"
+        class="rr-carousel-arrow"
+        (click)="nextHeroSlide()"
+        aria-label="Next property image"
+    >
+        &#10095;
+    </button>
+
+    </div>
+
+
   </section>
 
   <!-- Property Search -->
@@ -39,33 +141,82 @@
         <span class="section-tag">FIND YOUR PROPERTY</span>
         <h2>Search Available Properties</h2>
         <p>Explore homes based on your preferences.</p>
+
+        <div class="favorites-toolbar">
+
+        <button
+            type="button"
+            class="favorites-filter-btn"
+            [class.active]="showSavedOnly()"
+            [attr.aria-pressed]="showSavedOnly()"
+            (click)="toggleSavedView()"
+        >
+            <span aria-hidden="true">♥</span>
+
+            {{
+            showSavedOnly()
+                ? 'Show All Properties'
+                : 'Saved Properties (' + favorites.count() + ')'
+            }}
+        </button>
+
+        </div>
+
       </div>
 
       <div class="search-box">
 
         <div class="search-field">
-          <label for="location">Location</label>
-          <input
-            type="text"
-            id="location"
-            placeholder="e.g. Canary Wharf"
-          />
-        </div>
+    <label for="location">Location</label>
 
-        <div class="search-field">
-          <label for="bedrooms">Bedrooms</label>
-          <select id="bedrooms">
-            <option value="">Any bedrooms</option>
-            <option value="1">1 Bedroom</option>
-            <option value="2">2 Bedrooms</option>
-            <option value="3">3 Bedrooms</option>
-            <option value="4">4 Bedrooms</option>
-          </select>
-        </div>
+    <input
+      #locationInput
+      type="text"
+      id="location"
+      placeholder="e.g. Canary Wharf"
+      [value]="searchArea()"
+      (input)="searchArea.set(locationInput.value)"
+      (keyup.enter)="searchProperties()"
+    />
+  </div>
 
-        <button type="button" class="search-btn" disabled>
-          Search Properties
-        </button>
+  <!-- Bedroom Filter -->
+  <div class="search-field">
+    <label for="bedrooms">Bedrooms</label>
+
+    <select
+      #bedroomsSelect
+      id="bedrooms"
+      [value]="searchBedrooms()"
+      (change)="searchBedrooms.set(bedroomsSelect.value)"
+    >
+      <option value="">Any bedrooms</option>
+      <option value="1">1 Bedroom</option>
+      <option value="2">2 Bedrooms</option>
+      <option value="3">3 Bedrooms</option>
+      <option value="4">4 Bedrooms</option>
+    </select>
+  </div>
+
+  <!-- Search Button -->
+  <button
+    type="button"
+    class="search-btn"
+    (click)="searchProperties()"
+    [disabled]="isLoading()"
+  >
+    {{ isLoading() ? 'Searching...' : 'Search Properties' }}
+  </button>
+
+<button
+  type="button"
+  class="reset-btn"
+  (click)="resetFilters()"
+  [disabled]="isLoading()"
+>
+  Reset Filters
+</button>
+
 
       </div>
     </div>
@@ -81,12 +232,70 @@
         <p>Browse property listings from RentReality.</p>
       </div>
 
-      
-      @if (isLoading()) {
+@if (!isLoading() && !errorMessage()) {
+  <div class="results-count" aria-live="polite">
+    <p>
+      @if (showSavedOnly()) {
+        Showing
+        <strong>{{ visibleProperties().length }}</strong>
+        saved
+        {{
+          visibleProperties().length === 1
+            ? 'property'
+            : 'properties'
+        }}
+        in the current results
+      } @else {
+        Showing
+        <strong>{{ properties().length }}</strong>
+        of
+        <strong>{{ totalProperties() }}</strong>
+        matching
+        {{
+          totalProperties() === 1
+            ? 'property'
+            : 'properties'
+        }}
+      }
+    </p>
+  </div>
+}
 
-        <div class="listing-message">
-          <p>Loading properties...</p>
-        </div>
+
+      
+      @if (isLoading()) {       
+        <div
+        class="rr-skeleton-grid"
+        role="status"
+        aria-label="Loading property listings"
+        >
+        @for (item of [1, 2, 3]; track item) {
+
+            <div class="rr-skeleton-card" aria-hidden="true">
+
+            <div class="rr-skeleton rr-skeleton-image"></div>
+
+            <div class="rr-skeleton-content">
+
+                <div class="rr-skeleton rr-skeleton-title"></div>
+
+                <div class="rr-skeleton rr-skeleton-text"></div>
+
+                <div class="rr-skeleton rr-skeleton-text short"></div>
+
+                <div class="rr-skeleton rr-skeleton-button"></div>
+
+            </div>
+
+            </div>
+
+  }
+
+  <span class="rr-loading-label">
+    Loading properties...
+  </span>
+</div>
+
 
       } @else if (errorMessage()) {
 
@@ -107,7 +316,7 @@
         <!-- Dynamic Property Grid -->
         <div class="property-grid">
 
-          @for (property of properties(); track property.property_id) {
+          @for (property of visibleProperties(); track property.property_id) {
 
             <article class="property-card">
 
@@ -174,6 +383,35 @@
                   </span>
 
                 </div>
+
+
+                <button
+                type="button"
+                class="favorite-btn"
+                [class.is-saved]="favorites.isSaved(property.property_id)"
+                [attr.aria-pressed]="favorites.isSaved(property.property_id)"
+                (click)="favorites.toggle(property.property_id)"
+                >
+                <span aria-hidden="true">
+                    {{ favorites.isSaved(property.property_id) ? '♥' : '♡' }}
+                </span>
+
+                {{
+                    favorites.isSaved(property.property_id)
+                    ? 'Saved'
+                    : 'Save Property'
+                }}
+                </button>
+
+
+                <a
+                class="details-btn"
+                [routerLink]="['/properties', property.property_id]"
+                [attr.aria-label]="'View details for ' + property.property_name"
+                >
+                View Property Details
+                </a>
+
 
               </div>
 

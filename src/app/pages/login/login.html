@@ -1,0 +1,113 @@
+
+<div class="login-page">
+
+  <header class="login-header">
+    <a routerLink="/" class="logo">
+      RentReality<span>.</span>
+    </a>
+
+    <a routerLink="/" class="home-link">
+      Back to Home
+    </a>
+  </header>
+
+  <main class="login-container">
+
+    <div class="login-card">
+
+      <div class="login-heading">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Sign in to RentReality</h1>
+
+        <p>
+          Access your account and manage your
+          property listings.
+        </p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-alert" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="submit()"
+        novalidate
+      >
+
+        <div class="form-field">
+
+          <label for="email">Email Address</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+          />
+
+          @if (
+            loginForm.controls.email.touched &&
+            loginForm.controls.email.invalid
+          ) {
+            <small class="field-error">
+              Enter a valid email address.
+            </small>
+          }
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+
+          @if (
+            loginForm.controls.password.touched &&
+            loginForm.controls.password.invalid
+          ) {
+            <small class="field-error">
+              Password is required.
+            </small>
+          }
+
+        </div>
+
+        <button
+          type="submit"
+          class="login-btn"
+          [disabled]="isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Signing in...' : 'Sign In' }}
+        </button>
+
+      </form>
+
+      
+        <div class="login-footer">
+        <p>
+            Don't have an account?
+            <a routerLink="/register">Create an Account</a>
+        </p>
+        </div>
+
+
+    </div>
+
+  </main>
+
+  <footer class="page-footer">
+    RentReality | Property Search & Management
+  </footer>
+
+</div>

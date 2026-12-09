@@ -1,0 +1,250 @@
+
+<header class="details-header">
+  <div class="container header-content">
+    <a routerLink="/" class="logo">
+      RentReality<span>.</span>
+    </a>
+
+    <a routerLink="/" class="back-link">
+      Back to Properties
+    </a>
+  </div>
+</header>
+
+<main class="details-page">
+  <div class="container">
+
+    @if (isLoading()) {
+
+      <div class="message-box">
+        <p>Loading property details...</p>
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <div class="message-box error-box">
+        <h2>Unable to Display Property</h2>
+        <p>{{ errorMessage() }}</p>
+
+        <a routerLink="/" class="primary-btn">
+          Browse Properties
+        </a>
+      </div>
+
+    } @else if (property(); as listing) {
+
+      <div class="breadcrumb">
+        <a routerLink="/">Properties</a>
+        <span>/</span>
+        <span>{{ listing.property_id }}</span>
+      </div>
+
+      <section class="property-heading">
+
+        <div>
+          <span class="eyebrow">PROPERTY DETAILS</span>
+
+          <h1>{{ listing.property_name }}</h1>
+
+            <button
+            type="button"
+            class="favorite-detail-btn"
+            [class.is-saved]="favorites.isSaved(listing.property_id)"
+            [attr.aria-pressed]="favorites.isSaved(listing.property_id)"
+            (click)="favorites.toggle(listing.property_id)"
+            >
+            <span aria-hidden="true">
+                {{ favorites.isSaved(listing.property_id) ? '♥' : '♡' }}
+            </span>
+
+            {{
+                favorites.isSaved(listing.property_id)
+                ? 'Saved to Favourites'
+                : 'Save to Favourites'
+            }}
+            </button>
+
+
+          <p class="location">
+            {{ listing.location.area }},
+            {{ listing.location.city }},
+            {{ listing.location.country }}
+          </p>
+
+          <p class="property-id">
+            Reference: {{ listing.property_id }}
+          </p>
+        </div>
+
+        <div class="badges">
+          <span class="type-badge">
+            {{ listing.property_type }}
+          </span>
+
+          <span class="status-badge">
+            {{ listing.property_status }}
+          </span>
+        </div>
+
+      </section>
+
+      <section class="details-layout">
+
+        <div class="main-column">
+
+          <div class="detail-panel">
+            <h2>Property Overview</h2>
+
+            <div class="stats-grid">
+
+              <div class="stat">
+                <strong>
+                  {{ listing.property_details.bedrooms }}
+                </strong>
+                <span>Bedrooms</span>
+              </div>
+
+              <div class="stat">
+                <strong>
+                  {{ listing.property_details.bathrooms }}
+                </strong>
+                <span>Bathrooms</span>
+              </div>
+
+              <div class="stat">
+                <strong>
+                  {{ listing.property_details.floor_area_sqm }}
+                </strong>
+                <span>Floor Area (m²)</span>
+              </div>
+
+              <div class="stat">
+                <strong>
+                  {{ listing.property_details.furnished
+                    ? 'Yes' : 'No' }}
+                </strong>
+                <span>Furnished</span>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="detail-panel">
+            <h2>Location Information</h2>
+
+            <div class="info-row">
+              <span>Area</span>
+              <strong>{{ listing.location.area }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>City</span>
+              <strong>{{ listing.location.city }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Country</span>
+              <strong>{{ listing.location.country }}</strong>
+            </div>
+
+            @if (listing.location.postcode_area) {
+              <div class="info-row">
+                <span>Postcode Area</span>
+                <strong>
+                  {{ listing.location.postcode_area }}
+                </strong>
+              </div>
+            }
+          </div>
+
+          <div class="detail-panel">
+            <h2>Amenities</h2>
+
+            @if (listing.amenities?.length) {
+              <div class="amenities">
+                @for (amenity of listing.amenities ?? [];
+                      track $index) {
+                  <span class="amenity">
+                    {{ amenity }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <p class="muted">
+                No amenities have been specified.
+              </p>
+            }
+          </div>
+
+          @if (listing.features) {
+            <div class="detail-panel">
+              <h2>Additional Features</h2>
+
+              @for (feature of listing.features | keyvalue;
+                    track feature.key) {
+                <div class="info-row">
+                  <span>{{ feature.key }}</span>
+                  <strong>{{ feature.value }}</strong>
+                </div>
+              } @empty {
+                <p class="muted">
+                  No additional features specified.
+                </p>
+              }
+            </div>
+          }
+
+        </div>
+
+        <aside class="side-column">
+          <div class="summary-panel">
+
+            <h2>Property Summary</h2>
+
+            <div class="info-row">
+              <span>Property ID</span>
+              <strong>{{ listing.property_id }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Type</span>
+              <strong>{{ listing.property_type }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Status</span>
+              <strong>{{ listing.property_status }}</strong>
+            </div>
+
+            <a routerLink="/" class="primary-btn">
+              Explore More Properties
+            </a>
+
+
+@if (isLoggedIn()) {
+  <a
+    [routerLink]="[
+      '/properties',
+      listing.property_id,
+      'edit'
+    ]"
+    class="primary-btn"
+  >
+    Edit This Property
+  </a>
+}
+
+
+          </div>
+        </aside>
+
+      </section>
+
+    }
+
+  </div>
+</main>
+
+<footer class="details-footer">
+  RentReality | COM661 Full Stack Development
+</footer>

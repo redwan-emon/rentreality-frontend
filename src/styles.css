@@ -4,3 +4,129 @@ body {
   margin: 0;
   min-height: 100%;
 }
+
+/* =====================================
+   RENTREALITY - GLOBAL DESIGN SYSTEM
+===================================== */
+
+:root {
+  --rr-navy: #141d40;
+  --rr-purple: #6943ff;
+  --rr-purple-dark: #4f32d7;
+  --rr-coral: #ff667a;
+  --rr-teal: #19bdaf;
+  --rr-background: #f6f8fe;
+  --rr-white: #ffffff;
+  --rr-text: #283451;
+  --rr-muted: #65728b;
+  --rr-border: #e5e8f5;
+
+  --rr-shadow:
+    0 18px 45px rgba(30, 38, 90, 0.10);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--rr-background);
+  color: var(--rr-text);
+  font-family:
+    'Segoe UI', system-ui, Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #ddd5ff;
+  color: var(--rr-navy);
+}
+
+/* Consistent page styling */
+
+.login-page {
+  background:
+    radial-gradient(
+      circle at 12% 20%,
+      #e0d9ff 0,
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 85% 75%,
+      #ffe0e5 0,
+      transparent 30%
+    ),
+    #f6f8fe !important;
+}
+
+.login-card,
+.form-card,
+.detail-panel,
+.summary-panel {
+  border-radius: 22px !important;
+  border-color: var(--rr-border) !important;
+  box-shadow: var(--rr-shadow) !important;
+}
+
+.login-header,
+.details-header,
+.form-header {
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+
+/* Brighter action buttons */
+
+.login-btn,
+.save-btn,
+.primary-btn {
+  background: linear-gradient(
+    135deg,
+    #6943ff,
+    #835dff
+  ) !important;
+
+  border-color: transparent !important;
+  box-shadow:
+    0 8px 22px rgba(105, 67, 255, 0.23);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.login-btn:hover:not(:disabled),
+.save-btn:hover:not(:disabled),
+.primary-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 13px 28px rgba(105, 67, 255, 0.32);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #17b8aa;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

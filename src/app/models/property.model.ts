@@ -39,3 +39,8 @@ export interface PropertyApiResponse {
   total_properties: number;
   properties: PropertyListing[];
 }
+
+export interface PropertyDetailResponse {
+  status: string;
+  property: PropertyListing;
+}
